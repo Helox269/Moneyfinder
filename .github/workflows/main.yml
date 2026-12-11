@@ -2,31 +2,34 @@ name: Build MoneyFinder
 
 on:
   push:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up JDK 8
-        uses: actions/setup-java@v4
+      - name: Unpack project zip
+        run: |
+          unzip -o -q MoneyFinder-fixed.zip
+          test -f build.gradle
+
+      - uses: actions/setup-java@v4
         with:
-          java-version: '8'
-          distribution: 'temurin'
+          distribution: temurin
+          java-version: |
+            8
+            17
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build with Gradle
-        run: ./gradlew build
-
-      - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: MoneyFinder-Mod
+          gradle-version: '8.8'
+
+      - run: gradle build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moneyfinder-jar
           path: build/libs/*.jar
+          if-no-files-found: error
